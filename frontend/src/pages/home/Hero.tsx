@@ -6,11 +6,12 @@ import { motionAllowed } from "../../motion";
 import { animate, easeInOut } from "../../motion/animate";
 import { Scene, useArrived } from "../../motion/Scene";
 import { useOpenPanel } from "../../panels/PanelHost";
-import { PigbotWindow, type PigbotHandle } from "../../pigbot/PigbotWindow";
+import type { PigbotHandle } from "../../pigbot/PigbotWindow";
 import { pathOf } from "../../routes";
 import { plural } from "../../text";
 import { MonthBar } from "../../ui/MonthBar";
 import { MoneyText } from "../../ui/MoneyText";
+import { PigbotCorner } from "./PigbotCorner";
 
 interface Props {
   data: MonthData;
@@ -156,9 +157,7 @@ function HeroContent({ data, month, pig }: Props) {
         <h2>Guardamos em metas</h2>
         <Amount name="saved" value={money.saved} />
       </div>
-      <div className="window-place arrive i1">
-        <PigbotWindow ref={pig} mood={money.mood} />
-      </div>
+      <PigbotCorner ref={pig} data={data} month={month} />
       <div className="money-bar arrive i3" aria-hidden="true">
         <div className="money-tube">
           <i className="tube-have" />

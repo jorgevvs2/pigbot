@@ -60,6 +60,74 @@
   z-index: 2;
 }
 
+/* Always white, as a balloon of a comic. */
+.balloon {
+  position: relative;
+  z-index: 4;
+  grid-area: jan;
+  place-self: start;
+  background: #fff;
+  color: #0b2a2c;
+  line-height: 1.3;
+  text-wrap: pretty;
+  opacity: 0;
+  scale: 0.7;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    scale 0.35s var(--mola),
+    visibility 0.2s;
+}
+
+.balloon.shown {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+}
+
+.balloon:not(.asking) {
+  cursor: pointer;
+}
+
+.balloon.asking p {
+  font-weight: 600;
+}
+
+.balloon::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+}
+
+.balloon > div {
+  display: flex;
+  align-items: center;
+}
+
+.balloon button {
+  font-weight: 600;
+}
+
+.balloon :focus-visible {
+  outline-color: #0b2a2c;
+}
+
+.balloon-yes {
+  padding: 0 16px;
+  border-radius: 30px;
+  background: #1c6262;
+  color: #fff;
+}
+
+.balloon-no {
+  color: #1c6262;
+}
+
+.balloon-no:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .money-bar {
   grid-area: barra;
   position: relative;
@@ -824,6 +892,33 @@
     width: calc(var(--p) * 1%);
   }
 
+  .balloon {
+    width: calc(294 * var(--u));
+    margin-left: calc(-258 * var(--u));
+    padding: calc(13 * var(--u)) calc(16 * var(--u));
+    border-radius: calc(18 * var(--u));
+    font-size: max(13px, 15.5 * var(--u));
+    transform-origin: 100% 50%;
+  }
+
+  .balloon::after {
+    top: calc(36 * var(--u));
+    left: calc(100% - 1px);
+    width: calc(20 * var(--u));
+    height: calc(24 * var(--u));
+    clip-path: polygon(0 0, 100% 100%, 0 78%);
+  }
+
+  .balloon > div {
+    gap: calc(16 * var(--u));
+    margin-top: calc(8 * var(--u));
+  }
+
+  .balloon button {
+    min-height: 32px;
+    font-size: max(13px, 14.5 * var(--u));
+  }
+
   .donut path {
     cursor: default;
     transition: opacity 0.3s;
@@ -1056,6 +1151,48 @@
     width: min(80vw, 330px);
     margin: 12px auto 20px;
     justify-self: center;
+  }
+
+  .balloon {
+    justify-self: center;
+    width: min(calc(80vw - 22px), 290px);
+    margin-top: 12px;
+    padding: 11px 16px;
+    border-radius: 18px;
+    font-size: 16px;
+    translate: 0 calc(-100% + 68px);
+    transform-origin: 50% 100%;
+  }
+
+  .balloon.asking {
+    padding-block: 9px;
+    translate: 0 calc(-100% + 72px);
+  }
+
+  .balloon::after {
+    top: calc(100% - 2px);
+    left: calc(50% - 15px);
+    width: 26px;
+    height: 18px;
+    clip-path: polygon(0 0, 100% 0, 65% 100%);
+  }
+
+  .balloon > div {
+    gap: 16px;
+    margin-top: 6px;
+  }
+
+  .balloon button {
+    position: relative;
+    min-height: 36px;
+    font-size: 15px;
+  }
+
+  /* A finger needs more room than the drawing has. */
+  .balloon button::before {
+    content: "";
+    position: absolute;
+    inset: -4px -8px;
   }
 
   .spent p {
