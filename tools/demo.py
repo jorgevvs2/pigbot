@@ -135,7 +135,7 @@ def record(client: TestClient) -> dict[str, Any]:
         response.raise_for_status()
         return _with_known_creation(response.json())
 
-    paths = ["me", "options", "entries", "cards", "voucher", "goals", "backup"]
+    paths = ["me", "options", "entries", "cards", "voucher", "goals", "notices", "backup"]
     paths += [f"years/{year}/overview" for year in YEARS]
     paths += [f"months/{month}" for month in MONTHS]
     paths += [f"goals?month={month}" for month in MONTHS]

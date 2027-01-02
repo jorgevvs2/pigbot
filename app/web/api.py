@@ -54,6 +54,7 @@ from app.persistence.models import (
 )
 from app.web import auth, schemas
 from app.web.month import month_out
+from app.web.notices import notices_out
 from app.web.year import year_out
 
 Db = Annotated[Session, Depends(get_db)]
@@ -357,6 +358,11 @@ def reimburse(
 @private.get("/months/{month}")
 def get_month(month: schemas.Month, db: Db, today: Today) -> schemas.MonthOut:
     return month_out(db, month, today)
+
+
+@private.get("/notices")
+def get_notices(db: Db, today: Today) -> schemas.NoticesOut:
+    return notices_out(db, today)
 
 
 @private.get("/years/{year}/overview")

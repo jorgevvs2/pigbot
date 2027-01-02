@@ -36,6 +36,7 @@ def test_every_private_route_requires_login(anonymous: TestClient) -> None:
         "years/2027/overview",
         "goals",
         "voucher",
+        "notices",
     ]
     for path in paths:
         assert anonymous.get(f"/api/{path}").status_code == 401, path
