@@ -71,6 +71,7 @@
   gap: clamp(10px, 1.6vw, 24px);
 }
 
+.notices-bell,
 .theme-toggle {
   display: grid;
   place-items: center;
@@ -78,6 +79,56 @@
   height: calc(40 * var(--u));
   border-radius: 50%;
   background: var(--faixa);
+}
+
+.notices-bell {
+  position: relative;
+}
+
+.notices-bell .symbol {
+  transform-origin: 50% 10%;
+}
+
+@media (hover: hover) {
+  .notices-bell:hover .symbol {
+    animation: ring 0.7s ease-in-out;
+  }
+}
+
+@keyframes ring {
+  20% {
+    rotate: 16deg;
+  }
+
+  45% {
+    rotate: -13deg;
+  }
+
+  70% {
+    rotate: 8deg;
+  }
+}
+
+.notices-bell i {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--acao);
+  color: #fff;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* The home has the quick entry. The first visit does not. */
+body:not(:has(.first-steps)) .on-home .new-entry {
+  display: none;
 }
 
 .new-entry {
@@ -211,6 +262,14 @@
   color: var(--tinta);
 }
 
+@media (min-width: 1140px) {
+  .site-nav {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+  }
+}
+
 @media (max-width: 1060px) {
   .new-entry span,
   .more {
@@ -249,14 +308,24 @@
     gap: 8px;
   }
 
+  .notices-bell,
   .theme-toggle {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .notices-bell i {
+    top: -2px;
+    right: -3px;
+  }
+
+  .more-dots {
+    width: 36px;
   }
 
   .new-entry {
     height: 48px;
-    padding: 0 20px;
+    padding: 0 14px;
   }
 
   .site-header .logo {
@@ -316,21 +385,31 @@
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 379px) {
   .site-header {
     padding-inline: 12px;
   }
 
   .site-header .logo {
-    width: 88px;
+    width: 84px;
   }
 
   .header-actions {
     gap: 2px;
   }
 
+  .notices-bell,
+  .theme-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .more-dots {
+    width: 32px;
+  }
+
   .new-entry {
-    padding: 0 14px;
+    padding: 0 11px;
   }
 
   .mobile-nav a {

@@ -832,3 +832,67 @@
 .form input[hidden] {
   display: none;
 }
+
+/* Notices */
+
+.notices {
+  display: grid;
+  gap: 24px;
+}
+
+.notices h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.notices ul {
+  display: grid;
+  gap: 14px;
+}
+
+.notices li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.notices .category-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.notices .urgent .category-icon {
+  --k: var(--acao);
+  --f: #fff;
+}
+
+.notices h3.late {
+  color: var(--gastoT);
+}
+
+.notices b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.notices small {
+  display: block;
+  color: var(--apoio);
+  font-size: 14.5px;
+}
+
+.notices .text-button {
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.notices .text-button::after {
+  display: none;
+}
