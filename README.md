@@ -6,6 +6,18 @@ Um app de controle de finanças feito com uma integração ao Telegram via Bot p
 
 O andamento está em [docs/todos.md](docs/todos.md) e o contexto, em [docs/briefing.md](docs/briefing.md).
 
+## O bot em ação
+
+Conte o gasto por texto ou por voz, confira o que o bot entendeu e toque em **Confirmar**. Nada é salvo antes disso.
+
+| Por texto | No cartão, com o vencimento da fatura |
+| :---: | :---: |
+| <img src="docs/gifs/bot-texto.gif" width="320" alt="A mensagem &quot;Banana 20 reais pix&quot; vira um gasto de R$ 20,00 em Mercado, salvo depois de tocar em Confirmar"> | <img src="docs/gifs/bot-cartao.gif" width="320" alt="A mensagem &quot;Mercado 359,90 itau&quot; vira uma compra no cartão Itaú, com a data da compra e a do vencimento da fatura"> |
+| **Por voz** | **Se faltar o pagamento, ele pergunta** |
+| <img src="docs/gifs/bot-voz.gif" width="320" alt="O bot transcreve um áudio sobre uma compra de remédio de 400 reais no Pix e salva o gasto em Saúde depois da confirmação"> | <img src="docs/gifs/bot-pergunta.gif" width="320" alt="O bot ouve &quot;Gastei 10 reais no mercado&quot;, pergunta como foi pago e, ao tocar em Cancelar, não salva nada"> |
+
+As esperas pela resposta foram aceleradas em algumas gravações.
+
 ## Rodar com Docker
 
 Só é preciso ter o [Docker](https://docs.docker.com/get-docker/) com Docker Compose.
