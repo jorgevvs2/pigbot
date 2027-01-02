@@ -150,7 +150,7 @@ Passo a passo no [plano](superpowers/plans/2027-01-01-redesign-do-site.md).
 
 Entrada em uso:
 
-- [ ] Confirmar com a Sâmylla que a arte pode ficar pública, antes de enviar a branch
+- [x] Confirmar com a Sâmylla que a arte pode ficar pública, antes de enviar a branch
 - [ ] Exportar o JSON, rodar `pg_dump` e testar as migrações em uma cópia do banco, comparando os totais
 - [ ] Parar o bot, aplicar as migrações no banco de uso e conferir "Dinheiro que temos" com o saldo real
 - [ ] Testar o site com um leitor de tela
