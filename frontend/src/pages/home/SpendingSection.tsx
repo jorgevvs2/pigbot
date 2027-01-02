@@ -7,7 +7,8 @@ import { useOpenPanel } from "../../panels/PanelHost";
 import { lookOf, MAIN_CATEGORIES } from "../../ui/categories";
 import { CategoryIcon } from "../../ui/CategoryIcon";
 import { MoneyText } from "../../ui/MoneyText";
-import { SpendingDonut } from "./SpendingDonut";
+import { Donut } from "./Donut";
+import { shareOf } from "./kind-text";
 
 /** Educação and Outras only appear when they have something to say. */
 export const shownSpending = (rows: Spending[]): Spending[] =>
@@ -16,50 +17,68 @@ export const shownSpending = (rows: Spending[]): Spending[] =>
       MAIN_CATEGORIES.includes(category) || limit !== null || compareMoney(spent, "0.00") > 0,
   );
 
-interface Props {
-  month: string;
+export interface CategoriesProps {
   rows: Spending[];
   spent: string;
   chosen: string;
   onChoose: (category: string) => void;
 }
 
-export function SpendingSection({ month, rows, spent, chosen, onChoose }: Props) {
-  const openPanel = useOpenPanel();
-  const openLimits = () => openPanel({ panel: "limits", month });
-  const current = rows.find(({ category }) => category === chosen);
-  const percent = Number(spent) > 0 ? (Number(current?.spent ?? 0) / Number(spent)) * 100 : 0;
+const colorOf = (category: string) => {
+  const { color } = lookOf(category);
+  return `var(--${color === "outras" ? "restaurante" : color})`;
+};
 
+/** The spending of the month by category: the chart and its list. */
+export function CategoriesView(props: CategoriesProps & { active?: boolean }) {
+  const { rows, spent, chosen, onChoose, active } = props;
+  const current = rows.find(({ category }) => category === chosen);
   return (
-    <Scene name="home/spending" className="section spending-section">
-      <header className="arrive">
-        <h2>Para onde o dinheiro vai</h2>
-        <button type="button" className="outline-button tap" onClick={openLimits}>
-          Definir limites
-        </button>
-      </header>
-      <div className="spending">
-        <div className="donut arrive i1">
-          <SpendingDonut rows={rows} chosen={chosen} onChoose={onChoose} />
-          <div key={chosen} className="donut-center changed2">
-            <b>{chosen}</b>
-            <strong>{Math.round(percent)}%</strong>
-            <small>dos gastos</small>
-          </div>
-        </div>
-        <div className="spending-list">
-          {rows.map((row, index) => (
-            <SpendingRow
-              key={row.category}
-              row={row}
-              index={index}
-              chosen={row.category === chosen}
-              onChoose={() => onChoose(row.category)}
-            />
-          ))}
+    <div className="spending">
+      <div className="donut arrive i1">
+        <Donut
+          slices={rows.map((row) => ({
+            id: row.category,
+            value: Number(row.spent),
+            color: colorOf(row.category),
+          }))}
+          chosen={chosen}
+          active={active}
+          onChoose={onChoose}
+        />
+        <div key={chosen} className="donut-center changed2">
+          <b>{chosen}</b>
+          <strong>{shareOf(current?.spent ?? "0.00", spent)}%</strong>
+          <small>dos gastos</small>
         </div>
       </div>
-      <button type="button" className="outline-button phone-only arrive" onClick={openLimits}>
+      <div className="spending-list">
+        {rows.map((row, index) => (
+          <SpendingRow
+            key={row.category}
+            row={row}
+            index={index}
+            chosen={row.category === chosen}
+            onChoose={() => onChoose(row.category)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** On the phone, where the kinds of spending have a part of their own. */
+export function SpendingSection({ month, ...categories }: CategoriesProps & { month: string }) {
+  const openPanel = useOpenPanel();
+  return (
+    <Scene name="home/spending" className="section spending-section">
+      <h2 className="arrive">Para onde o dinheiro vai</h2>
+      <CategoriesView {...categories} />
+      <button
+        type="button"
+        className="outline-button arrive"
+        onClick={() => openPanel({ panel: "limits", month })}
+      >
         Definir limites
       </button>
     </Scene>

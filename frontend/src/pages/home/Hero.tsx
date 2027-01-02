@@ -1,28 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router";
 import type { MonthData } from "../../api";
-import { Card3D } from "../../cards/Card3D";
-import { CardState } from "../../cards/CardState";
-import type { Tilt } from "../../cards/tilt";
-import type { CardView } from "../../cards/view";
 import { addMonths, daysBetween, formatReais, nameOfMonth } from "../../format";
 import { addMoney, compareMoney, negate } from "../../money-input";
 import { motionAllowed } from "../../motion";
 import { animate, easeInOut } from "../../motion/animate";
 import { Scene, useArrived } from "../../motion/Scene";
 import { useOpenPanel } from "../../panels/PanelHost";
-import { PigbotWindow, type PigbotHandle } from "../../pigbot/PigbotWindow";
+import type { PigbotHandle } from "../../pigbot/PigbotWindow";
 import { pathOf } from "../../routes";
 import { plural } from "../../text";
 import { MonthBar } from "../../ui/MonthBar";
 import { MoneyText } from "../../ui/MoneyText";
+import { PigbotCorner } from "./PigbotCorner";
 
 interface Props {
   data: MonthData;
   month: string;
-  cards: CardView[];
   pig: React.RefObject<PigbotHandle | null>;
-  onCard: (card: CardView, element: HTMLElement, tilt: Tilt) => void;
 }
 
 interface Shown {
@@ -124,7 +118,7 @@ export function Hero(props: Props) {
   );
 }
 
-function HeroContent({ data, month, cards, pig, onCard }: Props) {
+function HeroContent({ data, month, pig }: Props) {
   const { money } = data;
   const [open, setOpen] = useState(false);
   const root = useMoney(data, month, () => pig.current?.play("wave"));
@@ -163,60 +157,39 @@ function HeroContent({ data, month, cards, pig, onCard }: Props) {
         <h2>Guardamos em metas</h2>
         <Amount name="saved" value={money.saved} />
       </div>
-      <div className="hero-cards arrive i2">
-        <header>
-          <h2>Nossos cartões</h2>
-          <Link className="text-button" to={pathOf(month, "cartoes")}>
-            Ver faturas
-          </Link>
-        </header>
-        <div className="card-row mini-cards">
-          {cards.map((card) => (
-            <div key={card.id} className="card-item">
-              <Card3D
-                card={card}
-                size="mini"
-                action="Ver compras"
-                onClick={(element, tilt) => onCard(card, element, tilt)}
-              />
-              <CardState card={card} short />
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="window-place arrive i1">
-        <PigbotWindow ref={pig} mood={money.mood} />
-      </div>
+      <PigbotCorner ref={pig} data={data} month={month} />
       <div className="money-bar arrive i3" aria-hidden="true">
         <div className="money-tube">
           <i className="tube-have" />
           <i className="tube-saved" />
         </div>
       </div>
-      <ul className="money-legend arrive i4">
-        <li>
-          <i style={{ background: "var(--temos)" }} />
-          Temos <Amount name="have" value={money.balance} bold />
-        </li>
-        <li>
-          <i style={{ background: "var(--guardado)" }} />
-          Guardamos em metas <Amount name="saved" value={money.saved} bold />
-        </li>
-        <li>
-          <i style={{ background: "var(--gasto)" }} />
-          {money.forecast ? "Comprometido" : "Já gastamos"}{" "}
-          <Amount name="spent" value={money.spent} bold />
-        </li>
-      </ul>
+      <div className="legend-line">
+        <ul className="money-legend arrive i4">
+          <li>
+            <i style={{ background: "var(--temos)" }} />
+            Temos <Amount name="have" value={money.balance} bold />
+          </li>
+          <li>
+            <i style={{ background: "var(--guardado)" }} />
+            Guardamos em metas <Amount name="saved" value={money.saved} bold />
+          </li>
+          <li>
+            <i style={{ background: "var(--gasto)" }} />
+            {money.forecast ? "Comprometido" : "Já gastamos"}{" "}
+            <Amount name="spent" value={money.spent} bold />
+          </li>
+        </ul>
+        <button
+          type="button"
+          className="text-button see-sum arrive i5"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? "Fechar a conta" : "Ver a conta completa"}
+        </button>
+      </div>
       <Salaries data={data} month={month} />
-      <button
-        type="button"
-        className="text-button see-sum arrive i5"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? "Fechar a conta" : "Ver a conta completa"}
-      </button>
       <div className={open ? "fold open" : "fold"} inert={!open}>
         <div>
           <dl className="sum-lines">

@@ -68,7 +68,7 @@ def month_out(db: Session, month: date, today: date) -> schemas.MonthOut:
     next_months = [add_months(month, number) for number in range(1, NEXT_MONTHS + 1)]
     timeline = money_timeline(entries, confirmed, next_months[-1], today)
     money = timeline.get(month) or empty_month(month, today)
-    invoices = _invoices(entries, cards, repository.load_invoice_payments(db), month, today)
+    invoices = invoices_until(entries, cards, repository.load_invoice_payments(db), month, today)
     counted = [
         (entry, scheduled)
         for entry in entries
@@ -86,7 +86,7 @@ def month_out(db: Session, month: date, today: date) -> schemas.MonthOut:
     return schemas.MonthOut(
         today=today,
         money=money_out(money),
-        salaries=_salaries(counted, month, today),
+        salaries=salaries_of(counted, month, today),
         movements=sorted(
             (movement(entry, scheduled) for entry, scheduled in counted),
             key=lambda m: m.charged_on or m.due_date,
@@ -162,7 +162,7 @@ def money_out(money: MoneyMonth) -> schemas.MoneyOut:
     return schemas.MoneyOut(**values, mood=mood_of(money))
 
 
-def _salaries(
+def salaries_of(
     counted: Iterable[tuple[Entry, date]], month: date, today: date
 ) -> list[schemas.SalaryOut]:
     salaries = []
@@ -212,7 +212,7 @@ def _kinds(counted: Iterable[Entry]) -> list[schemas.KindTotalOut]:
     return result
 
 
-def _invoices(
+def invoices_until(
     entries: Iterable[Entry],
     cards: Iterable[Card],
     payments: Mapping[tuple[str, date], date],

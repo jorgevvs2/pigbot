@@ -1,22 +1,12 @@
 import { useState, type CSSProperties } from "react";
 import type { KindTotal } from "../../api";
 import { Scene } from "../../motion/Scene";
-import { plural } from "../../text";
 import { MoneyText } from "../../ui/MoneyText";
+import { KIND_NAMES, shareOf } from "./kind-text";
 
-const NAMES = { fixed: "Fixos", installment: "Parcelados", single: "Gastos únicos" };
-
-function detailOf({ kind, count, examples }: KindTotal): string {
-  if (count === 0) return "Nada neste mês";
-  if (kind === "installment") return plural(count, "parcela", "parcelas");
-  if (kind === "single") return `${plural(count, "compra", "compras")} no mês`;
-  const names = examples.join(", ").toLowerCase();
-  return names.charAt(0).toUpperCase() + names.slice(1);
-}
-
+/** On the phone, under the cards. */
 export function KindBars({ kinds, spent }: { kinds: KindTotal[]; spent: string }) {
   const [chosen, setChosen] = useState<number | null>(null);
-  const all = Number(spent) || 1;
   const long = kinds.some(({ total }) => Number(total) >= 100_000);
   return (
     <Scene name="home/kinds" className="section kinds-section">
@@ -41,17 +31,12 @@ export function KindBars({ kinds, spent }: { kinds: KindTotal[]; spent: string }
           >
             <b>
               <i />
-              {NAMES[item.kind]}
+              {KIND_NAMES[item.kind]}
             </b>
             <strong>
               <MoneyText value={item.total} run={900} delay={200 + i * 260} />
             </strong>
-            <small>
-              {Math.round((Number(item.total) / all) * 100)}%
-              <span className="wide">
-                {i === 0 && " do total"}. {detailOf(item)}
-              </span>
-            </small>
+            <small>{shareOf(item.total, spent)}%</small>
           </div>
         ))}
       </div>

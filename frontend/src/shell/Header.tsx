@@ -4,6 +4,7 @@ import { useOpenPanel } from "../panels/PanelHost";
 import { PAGES, pathOf, type Page } from "../routes";
 import { Logo } from "./Logo";
 import { MoreMenu, MorePanel, type MoreItem } from "./MoreMenu";
+import { NoticesBell } from "./NoticesBell";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface Props {
@@ -23,8 +24,9 @@ export function Header({ month, page, more }: Props) {
     return () => removeEventListener("scroll", update);
   }, []);
 
+  const classes = ["site-header", scrolled && "scrolled", page === "" && "on-home"];
   return (
-    <header className={scrolled ? "site-header scrolled" : "site-header"}>
+    <header className={classes.filter(Boolean).join(" ")}>
       <Logo month={month} />
       <nav className="site-nav" aria-label="Páginas">
         {PAGES.map(({ path, name }) => (
@@ -40,6 +42,7 @@ export function Header({ month, page, more }: Props) {
       </nav>
       <div className="header-actions">
         <MoreMenu items={more} />
+        <NoticesBell />
         <ThemeToggle />
         <MorePanel items={more} />
         <button

@@ -29,6 +29,7 @@ from app.domain.goals import ACCUMULATED
 from app.domain.insights import Mood, RemarkKind
 from app.domain.invoices import InvoiceStatus
 from app.domain.months import first_day, format_month, parse_month
+from app.domain.notices import ChangeKind
 from app.domain.schedule import REPEATING_KINDS, takes_day
 from app.domain.year import GroupKey, MonthState
 
@@ -337,6 +338,25 @@ class MonthOut(BaseModel):
     receivables: list[ReceivableOut]
     bills: list[BillOut]
     remarks: list[RemarkOut]
+
+
+class ChangeOut(BaseModel):
+    """Something that happened in the month. The site writes the sentence."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    kind: ChangeKind
+    name: str | None  # None when it was saved without a goal.
+    amount: Decimal
+    date: date
+    saved_from: str | None
+
+
+class NoticesOut(BaseModel):
+    today: date
+    pending: list[BillOut]  # Late, or due in a few days.
+    remarks: list[RemarkOut]
+    changes: list[ChangeOut]
 
 
 class YearMonthMoneyOut(MoneyOut):

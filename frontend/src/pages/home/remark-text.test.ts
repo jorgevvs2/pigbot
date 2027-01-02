@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Remark } from "../../api";
-import { remarkText } from "./remark-text";
+import { remarkNotice, remarkText } from "./remark-text";
 
 const remark = (kind: Remark["kind"], rest: Partial<Remark> = {}): Remark => ({
   kind,
@@ -74,4 +74,31 @@ test.each<[Remark, string, string]>([
   ],
 ])("%o in %s says %s", (one, month, text) =>
   expect(remarkText(one, month, "2026-10-18")).toBe(text),
+);
+
+test.each<[Remark, string, string]>([
+  [
+    remark("over_limit", { category: "Lazer", amount: "10.00" }),
+    `Lazer passou ${R}10 do limite`,
+    "Vamos segurar até o dia 31?",
+  ],
+  [
+    remark("near_limit", { category: "Casa", amount: "30.00" }),
+    "Casa está quase no limite",
+    `Ainda cabem ${R}30`,
+  ],
+  [remark("per_day", { amount: "112.00" }), `Dá para gastar ${R}112 por dia`, "Até o fim do mês"],
+  [remark("out_of_money"), "O dinheiro do mês acabou", "Melhor esperar o próximo salário"],
+  [
+    remark("less_than_before", { category: "Mercado", amount: "70.00", month: "2026-09" }),
+    `Gastamos ${R}70 a menos com mercado`,
+    "Comparado com setembro",
+  ],
+  [
+    remark("more_than_before", { category: "Lazer", amount: "40.00", month: "2026-09" }),
+    `Gastamos ${R}40 a mais com lazer`,
+    "Comparado com setembro",
+  ],
+])("%o as a notice", (one, title, detail) =>
+  expect(remarkNotice(one, "2026-10-18")).toEqual({ title, detail }),
 );

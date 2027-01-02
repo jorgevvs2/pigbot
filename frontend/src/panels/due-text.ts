@@ -11,7 +11,7 @@ export function dayOf(date: string, today: string): string {
 }
 
 /** "em 4 dias", "amanhã" or "hoje". */
-function until(date: string, today: string): string {
+export function until(date: string, today: string): string {
   const days = daysBetween(today, date);
   return days === 0 ? "hoje" : days === 1 ? "amanhã" : `em ${days} dias`;
 }

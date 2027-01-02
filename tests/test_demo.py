@@ -331,3 +331,18 @@ def test_card_purchases_are_in_the_right_invoice(recorded: dict[str, Any]) -> No
         opened_on = invoice_dates(add_months(month, -1), closing_day, due_day).closes_on
         assert opened_on <= bought < closes_on, e
         assert e["day"] == due_day
+
+
+def test_the_notices_match_the_design(recorded: dict[str, Any]) -> None:
+    notices = recorded["notices"]
+    assert [(b["name"], b["due_on"], b["amount"], b["late"]) for b in notices["pending"]] == [
+        # The screen says day 16, but the list of movements, which came first, has it on day 10.
+        ("Energia", "2026-10-10", "170.00", True),
+        ("Mercado Pago", "2026-10-22", "380.00", False),
+    ]
+    assert notices["remarks"] == recorded[OCTOBER]["remarks"]
+    assert [(c["kind"], c["name"], c["amount"], c["date"]) for c in notices["changes"]] == [
+        ("invoice_paid", "Nubank", "520.00", "2026-10-14"),
+        ("saved", "Viagem de férias", "200.00", "2026-10-10"),
+        ("salary_received", "Salário do Caio", "3800.00", "2026-10-05"),
+    ]

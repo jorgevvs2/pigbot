@@ -225,6 +225,25 @@ export interface MonthData {
   remarks: Remark[];
 }
 
+/** What happened in the month of today. */
+export interface NoticeChange {
+  kind: "invoice_paid" | "saved" | "salary_received";
+  /** Null when it was saved without a goal. */
+  name: string | null;
+  amount: string;
+  date: string;
+  saved_from: string | null;
+}
+
+/** Always about today, whatever month is on screen. */
+export interface Notices {
+  today: string;
+  /** Late, or due in a few days. */
+  pending: Bill[];
+  remarks: Remark[];
+  changes: NoticeChange[];
+}
+
 export interface Goal {
   category: string;
   name: string;
