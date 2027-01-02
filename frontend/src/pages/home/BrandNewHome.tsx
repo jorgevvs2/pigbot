@@ -53,9 +53,7 @@ export function BrandNewHome({ month, data }: { month: string; data: MonthData }
           </div>
         ))}
       </section>
-      {addingCard && (
-        <CardPanel month={month} data={data} onClose={() => setAddingCard(false)} />
-      )}
+      {addingCard && <CardPanel month={month} data={data} onClose={() => setAddingCard(false)} />}
     </div>
   );
 }

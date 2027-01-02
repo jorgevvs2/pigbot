@@ -1,21 +1,28 @@
 import { useEffect, useRef } from "react";
-import type { Spending } from "../../api";
 import { animate, easeInOut } from "../../motion/animate";
 import { useArrived } from "../../motion/Scene";
-import { lookOf } from "../../ui/categories";
 
 const INNER = 145;
 const OUTER = 235;
 /** Eases out going a little beyond the end. */
 const spring = (x: number) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
 
-interface Props {
-  rows: Spending[];
-  chosen: string;
-  onChoose: (category: string) => void;
+export interface DonutSlice {
+  id: string;
+  /** Only to draw. */
+  value: number;
+  color: string;
 }
 
-interface Slice {
+interface Props {
+  slices: DonutSlice[];
+  chosen: string;
+  /** Draws itself again each time it comes to the screen. */
+  active?: boolean;
+  onChoose?: (id: string) => void;
+}
+
+interface Shape {
   value: number;
   radius: number;
 }
@@ -28,17 +35,18 @@ function pathOfSlice(from: number, to: number, radius: number): string {
 }
 
 /** The list next to it has the same numbers, so this is only a drawing. */
-export function SpendingDonut({ rows, chosen, onChoose }: Props) {
+export function Donut({ slices, chosen, active = true, onChoose }: Props) {
   const arrived = useArrived();
   const drawing = useRef<SVGSVGElement>(null);
-  const slices = useRef(new Map<string, Slice>());
-  const turn = useRef(arrived ? 1 : 0);
+  const shapes = useRef(new Map<string, Shape>());
+  const turn = useRef(arrived && active ? 1 : 0);
+  const wasActive = useRef(active);
 
   function draw() {
-    const all = [...slices.current.values()].reduce((sum, { value }) => sum + value, 0) || 1;
+    const all = [...shapes.current.values()].reduce((sum, { value }) => sum + value, 0) || 1;
     let angle = -Math.PI / 2;
     for (const path of drawing.current!.querySelectorAll("path")) {
-      const { value, radius } = slices.current.get(path.dataset.category!) ?? {
+      const { value, radius } = shapes.current.get(path.dataset.slice!) ?? {
         value: 0,
         radius: OUTER,
       };
@@ -48,20 +56,20 @@ export function SpendingDonut({ rows, chosen, onChoose }: Props) {
     }
   }
 
-  const key = rows.map(({ category, spent }) => `${category}:${spent}`).join();
+  const key = slices.map(({ id, value }) => `${id}:${value}`).join();
   useEffect(() => {
     const phone = matchMedia("(max-width: 819px)").matches;
-    const targets = rows.map(({ category, spent }) => ({
-      category,
-      from: slices.current.get(category) ?? { value: Number(spent), radius: OUTER },
-      to: { value: Number(spent), radius: category === chosen ? (phone ? 260 : 246) : OUTER },
+    const targets = slices.map(({ id, value }) => ({
+      id,
+      from: shapes.current.get(id) ?? { value, radius: OUTER },
+      to: { value, radius: id === chosen ? (phone ? 260 : 246) : OUTER },
     }));
     return animate(
       500,
       (x) => {
-        slices.current = new Map(
-          targets.map(({ category, from, to }) => [
-            category,
+        shapes.current = new Map(
+          targets.map(({ id, from, to }) => [
+            id,
             {
               value: Math.max(0, from.value + (to.value - from.value) * x),
               radius: from.radius + (to.radius - from.radius) * x,
@@ -75,7 +83,10 @@ export function SpendingDonut({ rows, chosen, onChoose }: Props) {
   }, [key, chosen]);
 
   useEffect(() => {
-    if (!arrived || turn.current === 1) return;
+    const back = active && !wasActive.current;
+    wasActive.current = active;
+    if (back) turn.current = 0;
+    if (!arrived || !active || turn.current === 1) return;
     return animate(
       1300,
       (x) => {
@@ -84,19 +95,17 @@ export function SpendingDonut({ rows, chosen, onChoose }: Props) {
       },
       { ease: easeInOut, delay: 150 },
     );
-  }, [arrived]);
+  }, [arrived, active]);
 
   return (
     <svg ref={drawing} viewBox="-262 -262 524 524" aria-hidden="true">
-      {rows.map(({ category }) => (
+      {slices.map(({ id, color }) => (
         <path
-          key={category}
-          data-category={category}
-          className={category === chosen ? "chosen" : undefined}
-          style={{
-            fill: `var(--${lookOf(category).color === "outras" ? "restaurante" : lookOf(category).color})`,
-          }}
-          onClick={() => matchMedia("(max-width: 819px)").matches && onChoose(category)}
+          key={id}
+          data-slice={id}
+          className={id === chosen ? "chosen" : undefined}
+          style={{ fill: color }}
+          onClick={() => matchMedia("(max-width: 819px)").matches && onChoose?.(id)}
         />
       ))}
     </svg>

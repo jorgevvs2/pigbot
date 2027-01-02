@@ -3,32 +3,28 @@ import type { MonthData } from "../api";
 import { Card3D, type CardHandle } from "../cards/Card3D";
 import { CardPurchases } from "../cards/CardPurchases";
 import { CardState } from "../cards/CardState";
-import { RESTING, type Tilt, type Turn } from "../cards/tilt";
+import { RESTING, type Turn } from "../cards/tilt";
 import type { CardView } from "../cards/view";
 import { motionAllowed } from "../motion";
 import { animate } from "../motion/animate";
-
-/** The small card of the page, from where the big one takes off. */
-export interface Origin {
-  element: HTMLElement;
-  tilt: Tilt;
-}
 
 interface Place extends Turn {
   x: number;
   y: number;
   /** Its size, compared with the one in the panel. */
   size: number;
-  /** 1 is drawn as the small one, and 0 as the big one. */
-  mini: number;
 }
 
 const halfway = (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
-const LANDED: Place = { x: 0, y: 0, size: 1, mini: 0, ...RESTING };
+const LANDED: Place = { x: 0, y: 0, size: 1, ...RESTING };
+
+/** The card inside Card3D does not fill it: the part of the width before it, of it, and above it. */
+const BODY = { left: 0.035, width: 0.93, top: 0.66 * 0.038 };
 
 interface Props {
   card: CardView;
-  origin: Origin;
+  /** The flat card of the page, from where the big one takes off. */
+  origin: HTMLElement;
   data: MonthData;
   month: string;
   path: string;
@@ -48,29 +44,26 @@ export function CardPurchasesPanel({ card, origin, data, month, path, onClose }:
   const [phase, setPhase] = useState<"" | "shown" | "back">("");
 
   function put() {
-    const { x, y, size, mini, ...turn } = place.current;
+    const { x, y, size, ...turn } = place.current;
     const { style } = flying.current!;
     style.transform = `translate(${x}px,${y}px) scale(${size})`;
-    style.setProperty("--m", String(mini));
     big.current!.element.style.perspective = `${900 / size}px`;
     big.current!.tilt.place(turn);
   }
 
-  /** Where the small card is now, seen from the place of the big one. */
+  /** Where the card of the page is now, seen from the place of the big one. */
   function home(): Place {
-    const from = origin.element.getBoundingClientRect();
+    const from = origin.getBoundingClientRect();
     const { offsetLeft, offsetTop, offsetWidth } = flying.current!;
-    const size = from.width / offsetWidth;
-    const { rx, ry, rz, z } = origin.tilt.turn;
+    const width = from.width / BODY.width;
     return {
-      x: from.left - offsetLeft,
-      y: from.top - offsetTop,
-      size,
-      mini: 1,
-      rx,
-      ry: ry - 360,
-      rz,
-      z: z / size,
+      x: from.left - width * BODY.left - offsetLeft,
+      y: from.top - width * BODY.top - offsetTop,
+      size: width / offsetWidth,
+      rx: 0,
+      ry: -360,
+      rz: 0,
+      z: 0,
     };
   }
 
@@ -101,7 +94,7 @@ export function CardPurchasesPanel({ card, origin, data, month, path, onClose }:
       transformOrigin: "0 0",
     });
     const frame = requestAnimationFrame(() => setPhase("shown"));
-    const small = origin.element;
+    const small = origin;
     if (motionAllowed()) {
       place.current = home();
       put();
@@ -137,7 +130,11 @@ export function CardPurchasesPanel({ card, origin, data, month, path, onClose }:
     stop.current();
     Object.assign(place.current, big.current!.tilt.turn);
     setPhase("back");
-    fly(800, home, () => dialog.current?.close());
+    fly(800, home, () => {
+      // The browser gives the focus back to the card, but only if it can be seen.
+      origin.style.visibility = "";
+      dialog.current?.close();
+    });
   }
 
   return (

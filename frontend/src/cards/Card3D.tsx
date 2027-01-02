@@ -2,7 +2,7 @@ import { useImperativeHandle, useLayoutEffect, useRef, type PointerEvent, type R
 import drawing from "../assets/cartoes/porquinho-em-relevo.svg?raw";
 import { MoneyText } from "../ui/MoneyText";
 import { Tilt } from "./tilt";
-import { describe, type CardView } from "./view";
+import type { CardView } from "./view";
 
 const PIG_PATHS = [...drawing.matchAll(/ d="([^"]+)"/g)].map(([, d]) => d);
 
@@ -34,16 +34,11 @@ export interface CardHandle {
 interface Props {
   ref?: Ref<CardHandle>;
   card: CardView;
-  /** The small one has only name and amount. */
-  size?: "mini" | "full";
-  /** After the description, for screen readers. Only for a card that is a button. */
-  action?: string;
-  onClick?: (card: HTMLElement, tilt: Tilt) => void;
 }
 
 /** A card with thickness, that turns to where the mouse is. */
-export function Card3D({ ref, card, size = "full", action, onClick }: Props) {
-  const element = useRef<HTMLElement>(null);
+export function Card3D({ ref, card }: Props) {
+  const element = useRef<HTMLDivElement>(null);
   const tilt = useRef<Tilt>(null);
 
   useLayoutEffect(() => {
@@ -61,13 +56,13 @@ export function Card3D({ ref, card, size = "full", action, onClick }: Props) {
     tilt.current!.aim({ rx: -y * 26, ry: x * 34, rz: 0, z: 46 }, x * 90);
   }
 
-  const common = {
-    className: `card3d card-${card.color}`,
-    onPointerMove: follow,
-    onPointerLeave: () => tilt.current!.aim(),
-  };
-  const content = (
-    <>
+  return (
+    <div
+      ref={element}
+      className={`card3d card-${card.color}`}
+      onPointerMove={follow}
+      onPointerLeave={() => tilt.current!.aim()}
+    >
       <span className="card-shadow" />
       <span className="card-body">
         <i />
@@ -80,28 +75,13 @@ export function Card3D({ ref, card, size = "full", action, onClick }: Props) {
           <i className="card-shine" />
           <b>{card.name}</b>
           <i className="card-chip" />
-          {size === "full" && <small>{card.caption}</small>}
+          <small>{card.caption}</small>
           <strong>
             <MoneyText value={card.amount} run={700} />
           </strong>
         </span>
         <CardBack />
       </span>
-    </>
-  );
-  return onClick ? (
-    <button
-      {...common}
-      ref={element as Ref<HTMLButtonElement>}
-      type="button"
-      aria-label={`${describe(card)}${action ? `. ${action}` : ""}`}
-      onClick={() => onClick(element.current!, tilt.current!)}
-    >
-      {content}
-    </button>
-  ) : (
-    <div {...common} ref={element as Ref<HTMLDivElement>}>
-      {content}
     </div>
   );
 }

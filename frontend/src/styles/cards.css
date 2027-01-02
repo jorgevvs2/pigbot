@@ -1,8 +1,3 @@
-.card-row {
-  display: grid;
-  gap: calc(40 * var(--u));
-}
-
 .card-item {
   display: grid;
   gap: calc(40 * var(--u));
@@ -192,10 +187,6 @@
 
 .arrived .card-state.arrive {
   --i: 6;
-}
-
-.card-stack {
-  display: none;
 }
 
 .board {
@@ -400,59 +391,6 @@
   transition: none;
 }
 
-.flying-card .card-front b {
-  font-size: calc((6 + 2.6 * var(--m, 0)) * 1cqw);
-  top: calc((5.4 + 1.6 * var(--m, 0)) * 1cqw);
-}
-
-.flying-card .card-front > *:not(svg, .card-shine) {
-  left: calc((6.5 + 1.5 * var(--m, 0)) * 1cqw);
-}
-
-.flying-card .card-front .card-chip {
-  width: calc((12 + 2 * var(--m, 0)) * 1cqw);
-  height: calc((9 + 1.5 * var(--m, 0)) * 1cqw);
-  top: calc((20 + 4 * var(--m, 0)) * 1cqw);
-}
-
-.flying-card .card-front strong {
-  font-size: calc((11 + 2 * var(--m, 0)) * 1cqw);
-  bottom: calc((5 + 2 * var(--m, 0)) * 1cqw);
-}
-
-.flying-card .card-back {
-  transform: rotateY(180deg) translateZ(calc(1px + 9px * (1 + 0.8 * var(--m, 0))));
-}
-
-.flying-card .card-shadow {
-  transform: translate(-7px, calc(var(--z, 0) * 0.35px)) scale(calc(1 - var(--z, 0) * 0.002));
-  filter: blur(calc(16px - 2px * var(--m, 0)));
-}
-
-.flying-card .card-body > i:nth-child(1) {
-  transform: translateZ(calc(-9px * (1 + 0.8 * var(--m, 0))));
-}
-
-.flying-card .card-body > i:nth-child(2) {
-  transform: translateZ(calc(-7px * (1 + 0.8 * var(--m, 0))));
-}
-
-.flying-card .card-body > i:nth-child(3) {
-  transform: translateZ(calc(-5px * (1 + 0.8 * var(--m, 0))));
-}
-
-.flying-card .card-body > i:nth-child(4) {
-  transform: translateZ(calc(-3px * (1 + 0.8 * var(--m, 0))));
-}
-
-.flying-card .card-body > i:nth-child(5) {
-  transform: translateZ(calc(-1px * (1 + 0.8 * var(--m, 0))));
-}
-
-.flying-card .card-front small {
-  opacity: calc(1 - var(--m, 0));
-}
-
 .board label:has(:checked) > *:not(.check-box) {
   opacity: 1;
 }
@@ -468,10 +406,6 @@
 .card-sheet .entry-row {
   grid-template-columns: 32px minmax(0, 1fr) auto auto;
   gap: 12px;
-}
-
-.card-row {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .voucher-sum {
@@ -496,11 +430,11 @@
   box-sizing: border-box;
 }
 
-.cards-deck .deck {
+.deck {
   position: relative;
 }
 
-.cards-deck .deck button {
+.deck button {
   position: absolute;
   left: 0;
   right: 0;
@@ -512,29 +446,29 @@
   border-radius: 22px;
   background: var(--ce);
   box-shadow: 0 -4px 14px rgb(11 42 44/0.2);
-  transform: translateY(calc(var(--pos) * 33.4%)) scale(var(--e, 1));
+  transform: translateY(calc(var(--pos) * var(--shown))) scale(var(--e, 1));
   transform-style: preserve-3d;
   cursor: pointer;
 }
 
-.cards-deck .deck .card-front {
+.deck .card-front {
   inset: 0 0 7px;
   border-radius: 22px;
   container-type: inline-size;
   backface-visibility: hidden;
 }
 
-.cards-deck .deck .card-front > * {
+.deck .card-front > * {
   transition: opacity 0.3s;
 }
 
-.cards-deck .deck .card-front b {
+.deck .card-front b {
   top: 16px;
   font-size: 19px;
   left: 22px;
 }
 
-.cards-deck .deck .deck-state {
+.deck .deck-state {
   opacity: 0;
   left: 22px;
   right: 22px;
@@ -542,7 +476,7 @@
   font-size: 15px;
 }
 
-.cards-deck .deck .deck-amount {
+.deck .deck-amount {
   opacity: 0;
   left: auto !important;
   right: 22px;
@@ -551,59 +485,57 @@
   bottom: auto !important;
 }
 
-.cards-deck .deck .behind .deck-state,
-.cards-deck .deck .behind .deck-amount {
+.deck .behind .deck-state,
+.deck .behind .deck-amount {
   opacity: 1;
 }
 
-.cards-deck .deck .behind .card-chip,
-.cards-deck .deck .behind .front-only {
+.deck .behind .card-chip,
+.deck .behind .front-only {
   opacity: 0;
 }
 
-.cards-deck .deck .card-front small.front-only {
+.deck .card-front small.front-only {
   bottom: 60px;
   font-size: 15px;
   left: 22px;
 }
 
-.cards-deck .deck .card-front strong.front-only {
+.deck .card-front strong.front-only {
   font-size: 40px;
   bottom: 16px;
   left: 22px;
 }
 
-.cards-deck .deck .card-chip {
+.deck .card-chip {
   left: 22px !important;
-  top: 72px;
+  /* On a narrow phone it goes up, away from the text under it. */
+  top: min(72px, 63cqw - 125px);
   width: 46px;
   height: 36px;
   border-radius: 9px;
 }
 
-.cards-deck .deck .leaving {
+.deck .leaving {
   transition-duration: 0.22s;
   box-shadow: 0 20px 40px rgb(11 42 44/0.35);
 }
 
-.cards-deck .deck button {
+.deck button {
   container-type: normal;
   transition:
     transform 0.45s var(--sai),
     translate 0.3s var(--sai);
 }
 
-.cards-deck {
-  display: block;
-}
-
-.cards-deck .deck {
-  aspect-ratio: 350/452;
-}
-
-.cards-deck .deck .raised,
-.cards-deck .deck button:hover {
+.deck .raised {
   translate: 0 -10px;
+}
+
+@media (hover: hover) {
+  .deck button:hover {
+    translate: 0 -10px;
+  }
 }
 
 .cards-top {
@@ -944,67 +876,44 @@
   transition: width 0.8s calc(0.2s + var(--i) * 0.14s) var(--sai);
 }
 
+/* On the computer, the state of the one in front shows too. */
 @media (min-width: 820px) {
-  .mini-cards {
-    gap: calc(8 * var(--u));
+  .home-deck .deck .card-front b {
+    top: calc(12 * var(--u));
+    left: calc(22 * var(--u));
+    font-size: max(15px, 19 * var(--u));
   }
 
-  .mini-cards .card-item {
-    /* A long text must not widen the column and push the card over the next one. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(6 * var(--u));
-    justify-items: center;
+  .home-deck .deck .deck-state {
+    top: calc(35 * var(--u));
+    left: calc(22 * var(--u));
+    font-size: max(12.5px, 15 * var(--u));
+    opacity: 1;
   }
 
-  .mini-cards .card3d {
-    transition: translate 0.35s var(--mola);
+  .home-deck .deck .deck-amount {
+    top: calc(11 * var(--u));
+    right: calc(22 * var(--u));
+    font-size: max(16px, 22 * var(--u)) !important;
   }
 
-  .mini-cards .card3d:hover {
-    translate: 0 -4px;
+  .home-deck .deck .card-chip {
+    top: calc(78 * var(--u));
+    left: calc(22 * var(--u)) !important;
+    width: calc(46 * var(--u));
+    height: calc(36 * var(--u));
   }
 
-  .mini-cards .card-front b {
-    font-size: 8.6cqw;
-    top: 7cqw;
-    left: 8cqw;
+  .home-deck .deck .card-front small.front-only {
+    bottom: calc(58 * var(--u));
+    left: calc(22 * var(--u));
+    font-size: max(12.5px, 15 * var(--u));
   }
 
-  .mini-cards .card-front .card-chip {
-    width: 14cqw;
-    height: 10.5cqw;
-    top: 24cqw;
-    left: 8cqw;
-  }
-
-  .mini-cards .card-front strong {
-    font-size: 13cqw;
-    bottom: 7cqw;
-    left: 8cqw;
-  }
-
-  .mini-cards .card-shadow {
-    filter: blur(8px);
-  }
-
-  .mini-cards .card-state p {
-    font-size: max(11.5px, calc(13.5 * var(--u)));
-    font-weight: 400;
-    gap: 2px 6px;
-    flex-wrap: nowrap;
-    white-space: nowrap;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .mini-cards .pill {
-    padding: 1px 8px;
-    font-size: inherit;
-  }
-
-  .mini-cards .deadline,
-  .mini-cards .card-state small {
-    display: none;
+  .home-deck .deck .card-front strong.front-only {
+    bottom: calc(15 * var(--u));
+    left: calc(22 * var(--u));
+    font-size: calc(40 * var(--u));
   }
 
   .cards-top {
@@ -1077,10 +986,6 @@
   .board h3 {
     font-size: max(17px, calc(21 * var(--u)));
     font-weight: 700;
-  }
-
-  .mini-cards .card3d {
-    width: calc(133 * var(--u));
   }
 
   .cards-top {
@@ -1182,17 +1087,7 @@
   }
 }
 
-@media (min-width: 1140px) {
-  .mini-cards .pill {
-    display: none;
-  }
-}
-
 @media (min-width: 820px) and (max-width: 1139px) {
-  .mini-cards .card3d {
-    max-width: 200px;
-  }
-
   .page > .inactive-cards {
     flex-wrap: wrap;
   }
@@ -1229,114 +1124,12 @@
 }
 
 @media (max-width: 819px) {
-  .card-row {
-    display: none;
-  }
-
-  .card-stack {
-    display: block;
-  }
-
-  .deck {
-    position: relative;
-  }
-
-  .deck button {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    width: 100%;
-    aspect-ratio: 350/222;
-    text-align: left;
-    color: var(--ct);
-    border-radius: 22px;
-    background: var(--ce);
-    box-shadow: 0 -4px 14px rgb(11 42 44/0.2);
-    transform: translateY(calc(var(--pos) * 33.4%)) scale(var(--e, 1));
-    transition: transform 0.45s var(--sai);
-    transform-style: preserve-3d;
-  }
-
-  .deck .card-front {
-    inset: 0 0 7px;
-    border-radius: 22px;
-    container-type: inline-size;
-    backface-visibility: hidden;
-  }
-
-  .deck .card-front > * {
-    transition: opacity 0.3s;
-  }
-
-  .deck .card-front b {
-    top: 16px;
-    font-size: 19px;
-    left: 22px;
-  }
-
-  .deck .deck-state {
-    opacity: 0;
-    left: 22px;
-    right: 22px;
-    top: 40px;
-    font-size: 15px;
-  }
-
-  .deck .deck-amount {
-    opacity: 0;
-    left: auto !important;
-    right: 22px;
-    top: 15px;
-    font-size: 22px !important;
-    bottom: auto !important;
-  }
-
-  .deck .behind .deck-state,
-  .deck .behind .deck-amount {
-    opacity: 1;
-  }
-
-  .deck .behind .card-chip,
-  .deck .behind .front-only {
-    opacity: 0;
-  }
-
-  .deck .card-front small.front-only {
-    bottom: 60px;
-    font-size: 15px;
-    left: 22px;
-  }
-
-  .deck .card-front strong.front-only {
-    font-size: 40px;
-    bottom: 16px;
-    left: 22px;
-  }
-
-  .deck .card-chip {
-    left: 22px !important;
-    top: 72px;
-    width: 46px;
-    height: 36px;
-    border-radius: 9px;
-  }
-
-  .deck .leaving {
-    transition-duration: 0.22s;
-    box-shadow: 0 20px 40px rgb(11 42 44/0.35);
-  }
-
   .card-stack .card-state {
     margin-top: 22px;
   }
 
   .card-stack .card-state.changed {
     animation: vira 0.4s var(--sai);
-  }
-
-  .deck button {
-    container-type: normal;
   }
 
   .card-purchases {
@@ -1350,10 +1143,6 @@
   .card-panel {
     height: 100dvh;
     translate: 0;
-  }
-
-  .deck {
-    aspect-ratio: 350/452;
   }
 
   .voucher-sum {

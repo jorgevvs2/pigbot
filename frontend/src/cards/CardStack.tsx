@@ -6,22 +6,25 @@ import { CardBack, Relief } from "./Card3D";
 import { bringToFront } from "./stack";
 import { describe, type CardView } from "./view";
 
-/** How much of a card shows when another one is over it, in % of its height. */
-const SHOWN = 33.4;
 const TURNING = 950;
 
 interface Props {
   cards: CardView[];
   className: string;
+  /** How much of a card shows when another one is over it, in % of its height. */
+  shown?: number;
   /** With it, a press opens the card. Without it, the card comes to the front. */
   onOpen?: (card: CardView, element: HTMLElement) => void;
+  /** A press on the card that is already in front. */
+  onOpenFront?: (card: CardView, element: HTMLElement) => void;
   /** The one that rises a little, because its line in the list is under the mouse. */
   raised?: string | null;
   /** What goes below, about the card in front. */
   children?: (front: CardView) => ReactNode;
 }
 
-export function CardStack({ cards, className, onOpen, raised, children }: Props) {
+export function CardStack(props: Props) {
+  const { cards, className, shown = 33.4, onOpen, onOpenFront, raised, children } = props;
   const [chosen, setChosen] = useState<string[]>([]);
   const deck = useRef<HTMLDivElement>(null);
   const turning = useRef(new Set<string>());
@@ -45,8 +48,8 @@ export function CardStack({ cards, className, onOpen, raised, children }: Props)
     for (const [index, id] of order.entries()) {
       elementOf(id).animate(
         [
-          { transform: `translateY(${index * SHOWN + 60}%) scale(.92)`, opacity: 0 },
-          { transform: `translateY(${index * SHOWN}%)`, opacity: 1 },
+          { transform: `translateY(${index * shown + 60}%) scale(.92)`, opacity: 0 },
+          { transform: `translateY(${index * shown}%)`, opacity: 1 },
         ],
         {
           duration: 650,
@@ -59,13 +62,20 @@ export function CardStack({ cards, className, onOpen, raised, children }: Props)
     // Only when it gets to the screen.
   }, [arrived]);
 
+  function press(card: CardView, element: HTMLElement) {
+    if (onOpen) onOpen(card, element);
+    else if (onOpenFront && order[last] === card.id) {
+      if (!turning.current.has(card.id)) onOpenFront(card, element);
+    } else choose(card.id);
+  }
+
   function choose(id: string) {
     if (order[last] === id || turning.current.has(id)) return;
     const finish = () => setChosen((before) => bringToFront([...new Set([...before, id])], id));
     if (!motionAllowed()) return finish();
     turning.current.add(id);
-    const from = order.indexOf(id) * SHOWN;
-    const to = last * SHOWN;
+    const from = order.indexOf(id) * shown;
+    const to = last * shown;
     // Leaves the deck, turns once in the air and lands in front.
     const flight = elementOf(id).animate(
       [
@@ -90,7 +100,16 @@ export function CardStack({ cards, className, onOpen, raised, children }: Props)
 
   return (
     <div className={className}>
-      <div ref={deck} className="deck" style={{ aspectRatio: `350 / ${230 + 74.1 * last}` }}>
+      <div
+        ref={deck}
+        className="deck"
+        style={
+          {
+            "--shown": `${shown}%`,
+            aspectRatio: `350 / ${230 + 2.22 * shown * last}`,
+          } as CSSProperties
+        }
+      >
         {cards.map((card) => {
           const position = order.indexOf(card.id);
           const classes = [
@@ -106,8 +125,8 @@ export function CardStack({ cards, className, onOpen, raised, children }: Props)
               className={classes.filter(Boolean).join(" ")}
               style={{ "--pos": position, zIndex: position } as CSSProperties}
               aria-pressed={onOpen ? undefined : position === last}
-              aria-label={`${describe(card)}${onOpen ? ". Abrir" : ""}`}
-              onClick={(event) => (onOpen ? onOpen(card, event.currentTarget) : choose(card.id))}
+              aria-label={`${describe(card)}${onOpen ? ". Abrir" : onOpenFront && position === last ? ". Ver compras" : ""}`}
+              onClick={(event) => press(card, event.currentTarget)}
             >
               <span className="card-front">
                 <Relief />
