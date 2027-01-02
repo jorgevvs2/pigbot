@@ -159,6 +159,16 @@ Pendências:
 
 - [ ] O bot reconhecer os cartões criados no site (hoje, só Itaú, Mercado Pago e Nubank)
 
+## Fase 10: Início novo e avisos
+
+Regras na [decisão 0009](decisions/0009-inicio-novo-e-avisos.md).
+
+- [x] API dos avisos
+- [x] Sino e painel Avisos em todas as páginas
+- [x] Cartões em pilha ao lado do gráfico
+- [x] Gráfico em duas vistas
+- [x] Balão do Pigbot
+
 ## Depois
 
 - [ ] Importar a aba Investimentos da planilha (está vazia; no site, os investimentos já existem)
